@@ -44,6 +44,11 @@ public class Pipeline {
             }
             written = switch (sink) {
                 case JsonlSink jsonl -> jsonl.write(stream);
+                case SqlSink sql -> {
+                    try (sql) {
+                        yield sql.write(stream);
+                    }
+                }
                 default -> throw new IllegalArgumentException("unsupported sink: " + sink.getClass());
             };
         }
