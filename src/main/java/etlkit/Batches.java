@@ -21,10 +21,11 @@ final class Batches {
     }
 
     /** Logs a failed batch so the operator can find and replay the affected records. */
-    static void logFailed(String sink, List<Map<String, Object>> batch, Exception e) {
-        log.warning("%s: failed to write batch of %d records: %s".formatted(sink, batch.size(), e));
+    static void logFailed(String sink, long offset, List<Map<String, Object>> batch, Exception e) {
+        log.severe("%s: failed to write batch of %d records at offset %d: %s".formatted(sink, batch.size(), offset, e));
+        long i = offset;
         for (Map<String, Object> r : batch) {
-            log.warning(sink + ": failed record " + r);
+            log.severe("%s: failed record #%d %s".formatted(sink, i++, r));
         }
     }
 }

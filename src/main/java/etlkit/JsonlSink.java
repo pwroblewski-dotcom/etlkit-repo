@@ -29,7 +29,7 @@ public class JsonlSink {
         long n = 0;
         try (BufferedWriter out = Files.newBufferedWriter(path)) {
             for (var it = Batches.chunk(records, batchSize).iterator(); it.hasNext(); ) {
-                n += flush(out, it.next());
+                n += flush(out, it.next(), n);
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -37,7 +37,7 @@ public class JsonlSink {
         return n;
     }
 
-    private int flush(BufferedWriter out, List<Map<String, Object>> batch) {
+    private int flush(BufferedWriter out, List<Map<String, Object>> batch, long offset) {
         try {
             Retry.run("jsonl.flush", () -> {
                 for (Map<String, Object> r : batch) {
@@ -47,7 +47,7 @@ public class JsonlSink {
                 out.flush();
             }, path);
         } catch (RuntimeException e) {
-            Batches.logFailed("jsonl:" + path, batch, e);
+            Batches.logFailed("jsonl:" + path, offset, batch, e);
             throw e;
         }
         return batch.size();
