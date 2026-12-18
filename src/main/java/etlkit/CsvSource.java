@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -32,7 +34,10 @@ public class CsvSource {
                 reader.close();
                 return Stream.empty();
             }
-            String[] header = headerLine.split(delimiter, -1);
+            // Normalize headers so they are valid SQL column names (SqlSink)
+            String[] header = Arrays.stream(headerLine.split(delimiter, -1))
+                    .map(h -> h.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_"))
+                    .toArray(String[]::new);
             return reader.lines()
                     .filter(line -> !line.isBlank())
                     .map(line -> toRecord(header, line.split(delimiter, -1)))
