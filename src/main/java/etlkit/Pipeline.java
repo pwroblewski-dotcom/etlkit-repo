@@ -47,6 +47,8 @@ public class Pipeline {
                 default -> throw new IllegalArgumentException("unsupported sink: " + sink.getClass());
             };
         }
+        Metrics.incr("etl_records_written", written, Map.of("pipeline", name));
+        Audit.event("pipeline.run", Map.of("pipeline", name, "written", written));
         var stats = new RunStats(written, Duration.ofNanos(System.nanoTime() - start));
         log.info(() -> "pipeline finished: pipeline=%s written=%d duration=%s".formatted(name, written, stats.duration()));
         return stats;
